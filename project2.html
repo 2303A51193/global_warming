@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Warming Research — ICESC 2024</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #0d0f0e;
+    --bg2:      #141715;
+    --bg3:      #1a1e1b;
+    --card:     #1e2320;
+    --border:   rgba(255,255,255,0.07);
+    --border2:  rgba(255,255,255,0.14);
+    --text:     #e8ebe6;
+    --muted:    #7a8a7d;
+    --faint:    #2e3830;
+    --green:    #4eca7a;
+    --green-d:  rgba(78,202,122,0.12);
+    --amber:    #f0b84a;
+    --amber-d:  rgba(240,184,74,0.12);
+    --red:      #e05c5c;
+    --red-d:    rgba(224,92,92,0.10);
+    --blue:     #5baef0;
+    --blue-d:   rgba(91,174,240,0.10);
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── GLOW BG ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 40% at 15% 10%, rgba(78,202,122,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 85% 85%, rgba(91,174,240,0.04) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── PAGE SYSTEM ── */
+  .page { display: none; position: relative; z-index: 1; min-height: 100vh; }
+  .page.active { display: flex; }
+
+  /* ========================================
+     LOGIN PAGE
+  ======================================== */
+  #page-login {
+    align-items: center; justify-content: center;
+    padding: 24px;
+  }
+
+  .login-box {
+    background: var(--card);
+    border: 0.5px solid var(--border2);
+    border-radius: 16px;
+    padding: 44px 40px;
+    width: 100%; max-width: 420px;
+    animation: fadeUp .5s ease both;
+  }
+
+  .login-brand {
+    margin-bottom: 32px;
+  }
+  .login-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--green);
+    background: var(--green-d);
+    border: 0.5px solid rgba(78,202,122,.25);
+    padding: 3px 10px; border-radius: 4px;
+    display: inline-block; margin-bottom: 14px;
+  }
+  .login-title {
+    font-family: 'Fraunces', serif;
+    font-size: 26px; font-weight: 700;
+    line-height: 1.2; letter-spacing: -.02em;
+  }
+  .login-title em { font-style: italic; color: var(--green); }
+  .login-sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+  .form-group { margin-bottom: 16px; }
+  .form-label {
+    display: block;
+    font-size: 11px; font-family: 'DM Mono', monospace;
+    text-transform: uppercase; letter-spacing: .08em;
+    color: var(--muted); margin-bottom: 7px;
+  }
+  .form-input {
+    width: 100%;
+    background: var(--bg3);
+    border: 0.5px solid var(--border2);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 400;
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .form-input:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(78,202,122,.12);
+  }
+  .form-input::placeholder { color: var(--muted); }
+
+  .error-msg {
+    font-size: 12px; color: var(--red);
+    background: var(--red-d);
+    border: 0.5px solid rgba(224,92,92,.25);
+    border-radius: 6px; padding: 9px 12px;
+    margin-bottom: 16px; display: none;
+    font-family: 'DM Mono', monospace;
+    animation: shake .35s ease;
+  }
+  .error-msg.show { display: block; }
+
+  .btn-login {
+    width: 100%;
+    background: var(--green);
+    color: #0d1a12;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 500;
+    border: none; border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+    transition: opacity .2s, transform .15s;
+    margin-top: 4px;
+  }
+  .btn-login:hover { opacity: .88; }
+  .btn-login:active { transform: scale(.98); }
+
+  .demo-hint {
+    margin-top: 20px; text-align: center;
+    font-size: 11px; color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+  .demo-hint span { color: var(--amber); }
+
+  /* ========================================
+     DASHBOARD PAGE
+  ======================================== */
+  #page-dash {
+    flex-direction: column;
+  }
+
+  /* NAV */
+  .nav {
+    background: rgba(14,16,15,.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0 28px;
+    height: 56px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    animation: slideDown .4s ease both;
+  }
+  .nav-left { display: flex; align-items: center; gap: 14px; }
+  .nav-logo {
+    font-family: 'Fraunces', serif;
+    font-size: 16px; font-weight: 700;
+    letter-spacing: -.01em;
+  }
+  .nav-logo em { font-style: italic; color: var(--green); }
+  .nav-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--green);
+    background: var(--green-d);
+    border: 0.5px solid rgba(78,202,122,.2);
+    padding: 2px 8px; border-radius: 3px;
+  }
+  .nav-right { display: flex; align-items: center; gap: 14px; }
+  .nav-user {
+    font-size: 12px; color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+  .nav-user span { color: var(--text); }
+  .btn-logout {
+    background: transparent;
+    border: 0.5px solid var(--border2);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: .06em;
+    padding: 6px 14px; border-radius: 6px;
+    cursor: pointer;
+    transition: border-color .2s, color .2s;
+  }
+  .btn-logout:hover { border-color: var(--red); color: var(--red); }
+
+  /* CONTENT */
+  .dash-content { padding: 36px 28px 60px; max-width: 1200px; margin: 0 auto; width: 100%; }
+
+  .dash-header { margin-bottom: 32px; animation: fadeUp .5s .1s ease both; }
+  .dash-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .dash-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(22px, 3vw, 34px);
+    font-weight: 700; letter-spacing: -.02em;
+  }
+  .dash-title em { font-style: italic; color: var(--green); }
+  .dash-sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+  /* METRICS */
+  .sec-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sec-label::after { content: ''; flex: 1; height: .5px; background: var(--border); }
+
+  .metric-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 12px; margin-bottom: 32px;
+    animation: fadeUp .5s .2s ease both;
+  }
+  .metric {
+    background: var(--card);
+    border: 0.5px solid var(--border);
+    border-radius: 10px; padding: 18px 20px;
+    position: relative; overflow: hidden;
+    transition: border-color .2s;
+  }
+  .metric:hover { border-color: var(--border2); }
+  .metric::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    border-radius: 10px 10px 0 0;
+  }
+  .metric.g::before { background: var(--green); }
+  .metric.b::before { background: var(--blue); }
+  .metric.a::before { background: var(--amber); }
+  .metric.r::before { background: var(--red); }
+  .metric-lbl { font-size: 11px; color: var(--muted); margin-bottom: 8px; font-family: 'DM Mono', monospace; }
+  .metric-val {
+    font-family: 'Fraunces', serif;
+    font-size: 30px; font-weight: 700; line-height: 1;
+    margin-bottom: 4px;
+  }
+  .metric.g .metric-val { color: var(--green); }
+  .metric.b .metric-val { color: var(--blue); }
+  .metric.a .metric-val { color: var(--amber); }
+  .metric.r .metric-val { color: var(--red); }
+  .metric-sub { font-size: 11px; color: var(--muted); }
+
+  /* CHARTS ROW */
+  .charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px; margin-bottom: 16px;
+    animation: fadeUp .5s .3s ease both;
+  }
+  .card {
+    background: var(--card);
+    border: 0.5px solid var(--border);
+    border-radius: 12px; padding: 22px 24px;
+    transition: border-color .2s;
+  }
+  .card:hover { border-color: var(--border2); }
+  .card-title {
+    font-size: 12px; font-family: 'DM Mono', monospace;
+    color: var(--muted); text-transform: uppercase;
+    letter-spacing: .08em; margin-bottom: 18px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+  .chart-wrap { position: relative; width: 100%; }
+
+  /* BOTTOM ROW */
+  .bottom-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    animation: fadeUp .5s .4s ease both;
+  }
+
+  /* MODEL BARS */
+  .model-item { padding: 11px 0; border-bottom: .5px solid var(--border); }
+  .model-item:last-child { border-bottom: none; }
+  .model-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
+  .model-name { font-size: 13px; font-weight: 500; }
+  .model-type { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .model-acc { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 700; }
+  .bar-track { height: 4px; background: var(--faint); border-radius: 2px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 2px; transition: width 1.2s cubic-bezier(.4,0,.2,1); width: 0; }
+
+  /* PARAMS */
+  .param { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: .5px solid var(--border); font-size: 12px; }
+  .param:last-child { border-bottom: none; }
+  .param-k { color: var(--muted); font-family: 'DM Mono', monospace; }
+  .param-v { color: var(--text); font-weight: 500; }
+  .param.hi { background: var(--green-d); margin: 2px -4px; padding: 6px 4px; border-radius: 4px; border-bottom: none; }
+  .param.hi .param-k { color: var(--green); }
+  .param.hi .param-v { color: var(--green); }
+
+  /* EQ */
+  .eq { padding: 8px 0; border-bottom: .5px solid var(--border); }
+  .eq:last-child { border-bottom: none; }
+  .eq-n { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: 5px; }
+  .eq-f {
+    font-family: 'DM Mono', monospace; font-size: 12px;
+    color: var(--green); background: var(--green-d);
+    padding: 5px 9px; border-radius: 4px;
+    border: .5px solid rgba(78,202,122,.15);
+  }
+
+  /* ========================================
+     LOGOUT PAGE
+  ======================================== */
+  #page-logout {
+    align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .logout-box {
+    background: var(--card);
+    border: 0.5px solid var(--border2);
+    border-radius: 16px;
+    padding: 52px 44px;
+    width: 100%; max-width: 440px;
+    text-align: center;
+    animation: fadeUp .5s ease both;
+  }
+  .logout-icon {
+    width: 56px; height: 56px;
+    background: var(--green-d);
+    border: 0.5px solid rgba(78,202,122,.25);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+    font-size: 22px;
+  }
+  .logout-title {
+    font-family: 'Fraunces', serif;
+    font-size: 22px; font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .logout-msg { font-size: 13px; color: var(--muted); margin-bottom: 32px; line-height: 1.7; }
+  .logout-msg strong { color: var(--green); font-weight: 500; }
+  .btn-back {
+    display: inline-block;
+    background: var(--green);
+    color: #0d1a12;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 500;
+    border: none; border-radius: 8px;
+    padding: 11px 28px;
+    cursor: pointer;
+    transition: opacity .2s, transform .15s;
+    text-decoration: none;
+  }
+  .btn-back:hover { opacity: .88; }
+  .btn-back:active { transform: scale(.98); }
+  .logout-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); margin-top: 20px;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%     { transform: translateX(-6px); }
+    40%     { transform: translateX(6px); }
+    60%     { transform: translateX(-4px); }
+    80%     { transform: translateX(4px); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .metric-row        { grid-template-columns: 1fr 1fr; }
+    .charts-row        { grid-template-columns: 1fr; }
+    .bottom-row        { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 600px) {
+    .metric-row        { grid-template-columns: 1fr 1fr; }
+    .bottom-row        { grid-template-columns: 1fr; }
+    .dash-content      { padding: 24px 16px 40px; }
+    .nav               { padding: 0 16px; }
+    .nav-badge         { display: none; }
+    .login-box         { padding: 32px 24px; }
+    .logout-box        { padding: 36px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     PAGE 1 — LOGIN
+══════════════════════════════════════ -->
+<div class="page active" id="page-login">
+  <div class="login-box">
+    <div class="login-brand">
+      <div class="login-badge">ICESC 2024 · IEEE</div>
+      <h1 class="login-title">Global Warming<br><em>Research</em> Portal</h1>
+      <p class="login-sub">Sign in to access the research dashboard.</p>
+    </div>
+
+    <div id="error-msg" class="error-msg">
+      ✗ &nbsp;Invalid credentials. Please try again.
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="username">Username</label>
+      <input class="form-input" id="username" type="text" placeholder="Enter username" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="password">Password</label>
+      <input class="form-input" id="password" type="password" placeholder="Enter password">
+    </div>
+
+    <button class="btn-login" id="btn-login" onclick="doLogin()">Sign in →</button>
+
+    <div class="demo-hint">
+      Demo — username: <span>admin</span> &nbsp;·&nbsp; password: <span>icesc2024</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 2 — DASHBOARD
+══════════════════════════════════════ -->
+<div class="page" id="page-dash">
+
+  <nav class="nav">
+    <div class="nav-left">
+      <span class="nav-logo">GW<em>Research</em></span>
+      <span class="nav-badge">ICESC 2024</span>
+    </div>
+    <div class="nav-right">
+      <span class="nav-user">Logged in as <span id="nav-username">admin</span></span>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="dash-content">
+
+    <div class="dash-header">
+      <div class="dash-eyebrow">Research Dashboard · ICESC 2024 · IEEE</div>
+      <h2 class="dash-title">Global Warming <em>Estimation</em><br>& Mitigation using Transistors</h2>
+      <p class="dash-sub">Sunori S.K. · Mittal A. · Juneja P. &nbsp;|&nbsp; Graphic Era Hill University, Bhimtal</p>
+    </div>
+
+    <!-- METRIC CARDS -->
+    <div class="sec-label">Key results</div>
+    <div class="metric-row">
+      <div class="metric g">
+        <div class="metric-lbl">Decision Tree accuracy</div>
+        <div class="metric-val">100%</div>
+        <div class="metric-sub">Best model · MATLAB</div>
+      </div>
+      <div class="metric b">
+        <div class="metric-lbl">PNN accuracy</div>
+        <div class="metric-val">90%</div>
+        <div class="metric-sub">Probabilistic neural network</div>
+      </div>
+      <div class="metric a">
+        <div class="metric-lbl">Training data points</div>
+        <div class="metric-val">105</div>
+        <div class="metric-sub">3 classes · secondary data</div>
+      </div>
+      <div class="metric r">
+        <div class="metric-lbl">Heat absorbed (5k units)</div>
+        <div class="metric-val">1.44M</div>
+        <div class="metric-sub">Mega-Joules · TECS</div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="sec-label">Data visualisation</div>
+    <div class="charts-row">
+      <div class="card">
+        <div class="card-title"><span class="dot" style="background:var(--green)"></span>City-scale heat absorption (MJ)</div>
+        <div class="chart-wrap" style="height:220px"><canvas id="heatChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="dot" style="background:var(--blue)"></span>CFC molecular decay over time</div>
+        <div class="chart-wrap" style="height:220px"><canvas id="cfcChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- BOTTOM ROW -->
+    <div class="sec-label">Model &amp; physics details</div>
+    <div class="bottom-row">
+
+      <div class="card">
+        <div class="card-title"><span class="dot" style="background:var(--blue)"></span>Model accuracy</div>
+        <div class="model-item">
+          <div class="model-header">
+            <div>
+              <div class="model-name">Decision Tree</div>
+              <div class="model-type">Machine Learning · MATLAB</div>
+            </div>
+            <div class="model-acc" style="color:var(--green)">100%</div>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="bar-dt" style="background:var(--green)"></div></div>
+        </div>
+        <div class="model-item">
+          <div class="model-header">
+            <div>
+              <div class="model-name">PNN</div>
+              <div class="model-type">Probabilistic Neural Net</div>
+            </div>
+            <div class="model-acc" style="color:var(--blue)">90%</div>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="bar-pnn" style="background:var(--blue)"></div></div>
+        </div>
+        <div style="margin-top:16px">
+          <div class="card-title" style="margin-bottom:10px"><span class="dot" style="background:var(--amber)"></span>Classes</div>
+          <div style="font-size:12px">
+            <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:.5px solid var(--border)">
+              <span style="width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0"></span>
+              <span style="font-weight:500;color:var(--red);min-width:52px">High</span>
+              <span style="color:var(--muted)">CO₂ ≥ 409.5 ppm &amp; SL ≥ 8.5 cm</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:.5px solid var(--border)">
+              <span style="width:8px;height:8px;border-radius:50%;background:var(--amber);flex-shrink:0"></span>
+              <span style="font-weight:500;color:var(--amber);min-width:52px">Medium</span>
+              <span style="color:var(--muted)">Intermediate values</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;padding:6px 0">
+              <span style="width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0"></span>
+              <span style="font-weight:500;color:var(--green);min-width:52px">Low</span>
+              <span style="color:var(--muted)">CO₂ &lt; 399.5 ppm &amp; SL &lt; 8.5 cm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="dot" style="background:var(--green)"></span>TECS parameters</div>
+        <div class="eq">
+          <div class="eq-n">Richardson-Dushman</div>
+          <div class="eq-f">J = A · T² · exp(−W / K·T)</div>
+        </div>
+        <div class="eq">
+          <div class="eq-n">Power output</div>
+          <div class="eq-f">P = J · a · ΔV</div>
+        </div>
+        <div class="eq">
+          <div class="eq-n">Heat absorbed</div>
+          <div class="eq-f">H = P / η</div>
+        </div>
+        <div style="margin-top:12px">
+          <div class="param"><span class="param-k">Emitter temp</span><span class="param-v">300 K</span></div>
+          <div class="param"><span class="param-k">Work function</span><span class="param-v">0.3 eV</span></div>
+          <div class="param"><span class="param-k">Emitter area</span><span class="param-v">4 m²</span></div>
+          <div class="param"><span class="param-k">Efficiency (η)</span><span class="param-v">20%</span></div>
+          <div class="param"><span class="param-k">Power / unit</span><span class="param-v">57.7 MW</span></div>
+          <div class="param hi"><span class="param-k">Heat / unit</span><span class="param-v">288.5 MJ</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="dot" style="background:var(--amber)"></span>CFC mitigation</div>
+        <div class="eq">
+          <div class="eq-n">Rate equation</div>
+          <div class="eq-f">dN/dt = −Kc · e · N</div>
+        </div>
+        <div class="eq">
+          <div class="eq-n">Solution</div>
+          <div class="eq-f">N(t) = N₀ · e^(−Kc·e·t)</div>
+        </div>
+        <div style="margin-top:12px">
+          <div class="param"><span class="param-k">Initial N₀</span><span class="param-v">10⁸ molecules</span></div>
+          <div class="param"><span class="param-k">Reaction rate Kc</span><span class="param-v">10⁻⁴ /sec</span></div>
+          <div class="param"><span class="param-k">Effectiveness e</span><span class="param-v">8</span></div>
+          <div class="param"><span class="param-k">Duration</span><span class="param-v">5 days (18,000 s)</span></div>
+          <div class="param hi"><span class="param-k">Remaining CFC</span><span class="param-v">≈ 56 molecules</span></div>
+        </div>
+        <div style="margin-top:14px">
+          <div class="card-title" style="margin-bottom:10px"><span class="dot" style="background:var(--muted)"></span>Materials</div>
+          <div class="param"><span class="param-k">Emitter</span><span class="param-v">Graphene</span></div>
+          <div class="param"><span class="param-k">Collector</span><span class="param-v">Silicon</span></div>
+          <div class="param"><span class="param-k">Gate function</span><span class="param-v">Controls electron flow</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 3 — LOGOUT
+══════════════════════════════════════ -->
+<div class="page" id="page-logout">
+  <div class="logout-box">
+    <div class="logout-icon">✓</div>
+    <h2 class="logout-title">Signed out</h2>
+    <p class="logout-msg">
+      You have been <strong>securely logged out</strong> of the Global Warming Research Portal.<br>
+      Your session has ended.
+    </p>
+    <button class="btn-back" onclick="goLogin()">← Back to login</button>
+    <div class="logout-badge">ICESC 2024 · IEEE · Graphic Era University</div>
+  </div>
+</div>
+
+<script>
+  /* ── PAGE ROUTER ── */
+  function show(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  /* ── LOGIN ── */
+  function doLogin() {
+    const u = document.getElementById('username').value.trim();
+    const p = document.getElementById('password').value.trim();
+    const err = document.getElementById('error-msg');
+    if (u === 'admin' && p === 'icesc2024') {
+      err.classList.remove('show');
+      document.getElementById('nav-username').textContent = u;
+      show('page-dash');
+      initDash();
+    } else {
+      err.classList.remove('show');
+      void err.offsetWidth; // re-trigger animation
+      err.classList.add('show');
+    }
+  }
+
+  // Allow Enter key on login
+  document.getElementById('password').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+  document.getElementById('username').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+
+  /* ── LOGOUT ── */
+  function doLogout() { show('page-logout'); }
+  function goLogin() {
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+    document.getElementById('error-msg').classList.remove('show');
+    show('page-login');
+  }
+
+  /* ── DASHBOARD INIT (runs once per login) ── */
+  let chartsBuilt = false;
+  function initDash() {
+    // Animate bars
+    setTimeout(() => {
+      document.getElementById('bar-dt').style.width  = '100%';
+      document.getElementById('bar-pnn').style.width = '90%';
+    }, 300);
+
+    if (chartsBuilt) return;
+    chartsBuilt = true;
+    buildCharts();
+  }
+
+  function buildCharts() {
+    const gridColor = 'rgba(255,255,255,0.05)';
+    const tickColor = '#7a8a7d';
+    const tickFont  = { size: 11, family: 'DM Mono, monospace' };
+
+    /* Heat absorption bar chart */
+    new Chart(document.getElementById('heatChart'), {
+      type: 'bar',
+      data: {
+        labels: ['1k', '2k', '3k', '4k', '5k'],
+        datasets: [{
+          label: 'Heat absorbed (MJ)',
+          data: [288500, 577000, 865500, 1154000, 1442500],
+          backgroundColor: 'rgba(78,202,122,0.22)',
+          borderColor: '#4eca7a',
+          borderWidth: 1,
+          borderRadius: 4,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: c => (c.raw/1e6).toFixed(2)+' M MJ' } }
+        },
+        scales: {
+          x: {
+            ticks: { color: tickColor, font: tickFont },
+            grid: { color: gridColor },
+            border: { color: 'rgba(255,255,255,0.07)' },
+            title: { display: true, text: 'Units deployed (×1000)', color: tickColor, font: { size: 10 } }
+          },
+          y: {
+            ticks: { color: tickColor, font: tickFont, callback: v => (v/1e6).toFixed(1)+'M' },
+            grid: { color: gridColor },
+            border: { color: 'rgba(255,255,255,0.07)' }
+          }
+        }
+      }
+    });
+
+    /* CFC decay line chart */
+    const tLabels = [], nData = [];
+    for (let i = 0; i <= 18000; i += 900) {
+      tLabels.push((i/3600).toFixed(1)+'h');
+      nData.push(+(1e8 * Math.exp(-1e-4 * 8 * i)).toFixed(0));
+    }
+    new Chart(document.getElementById('cfcChart'), {
+      type: 'line',
+      data: {
+        labels: tLabels,
+        datasets: [{
+          label: 'CFC molecules',
+          data: nData,
+          borderColor: '#5baef0',
+          backgroundColor: 'rgba(91,174,240,0.08)',
+          fill: true,
+          borderWidth: 1.5,
+          pointRadius: 0,
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: {
+            ticks: { color: tickColor, font: tickFont, maxTicksLimit: 7, autoSkip: true },
+            grid: { color: gridColor },
+            border: { color: 'rgba(255,255,255,0.07)' }
+          },
+          y: {
+            type: 'logarithmic',
+            ticks: {
+              color: tickColor, font: { size: 9, family: 'DM Mono, monospace' },
+              callback: v => v >= 1e6 ? (v/1e6).toFixed(0)+'M' : v >= 1e3 ? (v/1e3).toFixed(0)+'k' : v
+            },
+            grid: { color: gridColor },
+            border: { color: 'rgba(255,255,255,0.07)' }
+          }
+        }
+      }
+    });
+  }
+</script>
+</body>
+</html>
